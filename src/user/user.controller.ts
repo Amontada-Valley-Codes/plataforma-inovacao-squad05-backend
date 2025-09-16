@@ -1,24 +1,29 @@
-import { Controller, Post, Body, Get, UseGuards, Req } from '@nestjs/common';
+import { Controller, Post, Body, Get, Req, UseGuards } from '@nestjs/common';
 import { UsersService } from './user.service';
-import { JwtAuthGuard } from 'src/auth/jwt.guard';
+import { CreateUserDto } from './dto/create-user.dto';
+import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
-import { CreateUserDto } from './dto/create-user.dto';
+import { ApiBearerAuth, ApiTags, ApiOperation } from '@nestjs/swagger';
 
+@ApiTags('Users')
+@ApiBearerAuth()
 @Controller('users')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(AuthGuard('jwt'), RolesGuard)
 export class UsersController {
     constructor(private usersService: UsersService) { }
 
     @Post()
     @Roles('HUB_ADMIN', 'MANAGER')
-    async create(@Body() dto: CreateUserDto) {
-        return this.usersService.create(dto);
+    @ApiOperation({ summary: 'Criar novo usuário' })
+    async create(@Body() dto: CreateUserDto, @Req() req) {
+        return this.usersService.create(dto, req.user);
     }
 
     @Get()
-    @Roles('MANAGER', 'EVALUATOR', 'COMMON')
+    @Roles('HUB_ADMIN', 'MANAGER')
+    @ApiOperation({ summary: 'Listar usuários da empresa logada' })
     async findAll(@Req() req) {
-        return this.usersService.findAllByCompany(req.user.companyId);
+        return this.usersService.findAllByCompany(req.user);
     }
 }
