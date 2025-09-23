@@ -13,14 +13,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 model User {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   name       String
-  email      String   @unique
+  email      String    @unique
   password   String
-  role       Role     @default(COMMON)
-  company    Company  @relation(fields: [companyId], references: [id])
+  role       Role      @default(COMMON)
+  company    Company   @relation(fields: [companyId], references: [id])
   companyId  String
-  createdAt  DateTime @default(now())
+  ideas      Idea[]
+  comments   Comment[]
+  votes      Vote[]
+  createdAt  DateTime  @default(now())
 }
 
 enum Role {
@@ -29,11 +32,87 @@ enum Role {
   MANAGER
   HUB_ADMIN
 }
+
 model Company {
+  id          String      @id @default(cuid())
+  name        String
+  users       User[]
+  challenges  Challenge[]
+  ideas       Idea[]
+  createdAt   DateTime @default(now())
+}
+
+enum ChallengeStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  ARCHIVED
+}
+
+model Challenge {
+  id          String           @id @default(cuid())
+  name        String
+  description String
+  area        String
+  startDate   DateTime
+  endDate     DateTime
+  isPublic    Boolean          @default(false)
+  status      ChallengeStatus  @default(DRAFT)
+
+  companyId   String
+  company     Company          @relation(fields: [companyId], references: [id])
+  ideas       Idea[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum IdeaStatus {
+  GENERATION
+  IDEATION
+  TRIAGE
+  IMPLEMENTATION
+  COMPLETED
+}
+
+model Idea {
+  id          String      @id @default(cuid())
+  title       String
+  description String
+  status      IdeaStatus  @default(GENERATION)
+
+  challengeId String
+  challenge   Challenge   @relation(fields: [challengeId], references: [id])
+
+  companyId   String
+  company     Company     @relation(fields: [companyId], references: [id])
+
+  createdById String
+  createdBy   User        @relation(fields: [createdById], references: [id])
+
+  comments    Comment[]
+  votes       Vote[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Comment {
   id        String   @id @default(cuid())
-  name      String
-  users     User[]
+  content   String
+  ideaId    String
+  idea      Idea     @relation(fields: [ideaId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
 }
 
+model Vote {
+  id        String   @id @default(cuid())
+  ideaId    String
+  idea      Idea     @relation(fields: [ideaId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
 
+  @@unique([ideaId, userId])
+}

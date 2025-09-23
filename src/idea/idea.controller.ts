@@ -1,0 +1,68 @@
+import { Controller, Post, Get, Body, Request, UseGuards, Param, Patch } from '@nestjs/common';
+import { IdeasService } from './idea.service';
+import { CreateIdeaDto } from './dto/create-idea.dto';
+import { UpdateIdeaStatusDto } from './dto/update-idea-status.dto';
+import { CreateCommentDto } from './dto/create-comment.dto';
+import { AuthGuard } from '@nestjs/passport';
+import { Roles } from 'src/auth/roles.decorator';
+import { RolesGuard } from 'src/auth/roles.guard';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+
+@ApiTags('ideas')
+@ApiBearerAuth()
+@UseGuards(AuthGuard('jwt'))
+@Controller('ideas')
+export class IdeasController {
+    constructor(private readonly ideasService: IdeasService) { }
+
+    @Post()
+    @ApiOperation({ summary: 'Submeter ideia (entra em GENERATION)' })
+    async create(@Body() dto: CreateIdeaDto, @Request() req) {
+        return this.ideasService.create(dto, req.user.id || req.user.sub, req.user.companyId);
+    }
+
+    @Get()
+    @ApiOperation({ summary: 'Listar todas ideias da company' })
+    async findAll(@Request() req) {
+        return this.ideasService.findAllByCompany(req.user.companyId);
+    }
+
+    @Get('challenge/:challengeId')
+    @ApiOperation({ summary: 'Listar ideias de um desafio específico' })
+    async findByChallenge(@Param('challengeId') challengeId: string, @Request() req) {
+        return this.ideasService.findByChallenge(challengeId, req.user.companyId);
+    }
+
+    @Get('kanban')
+    @ApiOperation({ summary: 'Kanban: agrupar ideias por status (toda a empresa)' })
+    async kanban(@Request() req) {
+        return this.ideasService.kanban(req.user.companyId);
+    }
+
+    @Get('kanban/:challengeId')
+    @ApiOperation({ summary: 'Kanban: agrupar ideias por status (um desafio)' })
+    async kanbanByChallenge(@Param('challengeId') challengeId: string, @Request() req) {
+        return this.ideasService.kanban(req.user.companyId, challengeId);
+    }
+
+    // Atualizar status: só EVALUATOR ou MANAGER podem fazer triagem
+    @Patch(':id/status')
+    @UseGuards(RolesGuard)
+    @Roles('EVALUATOR', 'MANAGER')
+    @ApiOperation({ summary: 'Atualizar status da ideia (avaliadores/gestores)' })
+    async updateStatus(@Param('id') id: string, @Body() dto: UpdateIdeaStatusDto, @Request() req) {
+        return this.ideasService.updateStatus(id, dto, req.user.companyId);
+    }
+
+    @Post(':id/comment')
+    @ApiOperation({ summary: 'Comentar em uma ideia' })
+    async comment(@Param('id') id: string, @Body() dto: CreateCommentDto, @Request() req) {
+        return this.ideasService.comment(id, req.user.id || req.user.sub, dto.content, req.user.companyId);
+    }
+
+    @Post(':id/vote')
+    @ApiOperation({ summary: 'Votar em uma ideia' })
+    async vote(@Param('id') id: string, @Request() req) {
+        return this.ideasService.vote(id, req.user.id || req.user.sub, req.user.companyId);
+    }
+}
