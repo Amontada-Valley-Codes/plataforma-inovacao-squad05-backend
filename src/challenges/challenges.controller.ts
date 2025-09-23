@@ -1,0 +1,45 @@
+import { Controller, Post, Get, Param, Body, UseGuards, Request, Put, Delete } from '@nestjs/common';
+import { ChallengesService } from './challenges.service';
+import { CreateChallengeDto } from './dto/create-challenge.dto';
+import { UpdateChallengeDto } from './dto/update-challenge.dto';
+import { AuthGuard } from '@nestjs/passport';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+
+@ApiTags('challenges')
+@ApiBearerAuth()
+@UseGuards(AuthGuard('jwt'))
+@Controller('challenges')
+export class ChallengesController {
+    constructor(private readonly challengesService: ChallengesService) { }
+
+    @Post()
+    @ApiOperation({ summary: 'Criar desafio (pertence à company do user autenticado)' })
+    async create(@Body() dto: CreateChallengeDto, @Request() req) {
+        const userId = req.user.id || req.user.sub;
+        return this.challengesService.create(dto, req.user.companyId, userId);
+    }
+
+    @Get()
+    @ApiOperation({ summary: 'Listar desafios da company do usuário' })
+    async findAll(@Request() req) {
+        return this.challengesService.findAll(req.user.companyId);
+    }
+
+    @Get(':id')
+    @ApiOperation({ summary: 'Detalhes do desafio (inclui resumo das ideias)' })
+    async findOne(@Param('id') id: string, @Request() req) {
+        return this.challengesService.findOne(id, req.user.companyId);
+    }
+
+    @Put(':id')
+    @ApiOperation({ summary: 'Atualizar desafio (mesma company)' })
+    async update(@Param('id') id: string, @Body() dto: UpdateChallengeDto, @Request() req) {
+        return this.challengesService.update(id, dto, req.user.companyId);
+    }
+
+    @Delete(':id')
+    @ApiOperation({ summary: 'Remover desafio' })
+    async remove(@Param('id') id: string, @Request() req) {
+        return this.challengesService.remove(id, req.user.companyId);
+    }
+}

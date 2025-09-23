@@ -1,0 +1,77 @@
+import { Injectable, BadRequestException } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { CreateChallengeDto } from './dto/create-challenge.dto';
+import { UpdateChallengeDto } from './dto/update-challenge.dto';
+
+@Injectable()
+export class ChallengesService {
+    constructor(private prisma: PrismaService) { }
+
+    async create(dto: CreateChallengeDto, companyId: string, userId: string) {
+        const start = new Date(dto.startDate);
+        const end = new Date(dto.endDate);
+        if (end <= start) throw new BadRequestException('Data de fim deve ser posterior à data de início');
+
+        return this.prisma.challenge.create({
+            data: {
+                name: dto.name,
+                description: dto.description,
+                area: dto.area,
+                startDate: start,
+                endDate: end,
+                isPublic: dto.isPublic,
+                status: dto.status || 'DRAFT',
+                companyId,
+            },
+        });
+    }
+
+    async findAll(companyId: string) {
+        return this.prisma.challenge.findMany({
+            where: { companyId },
+            select: {
+                id: true,
+                name: true,
+                status: true,
+                endDate: true,
+                startDate: true,
+                isPublic: true,
+            },
+            orderBy: { endDate: 'asc' },
+        });
+    }
+
+    async findOne(id: string, companyId: string) {
+        const chall = await this.prisma.challenge.findFirst({
+            where: { id, companyId },
+            include: {
+                ideas: {
+                    select: { id: true, title: true, status: true, createdAt: true },
+                    orderBy: { createdAt: 'desc' },
+                },
+            },
+        });
+        if (!chall) throw new BadRequestException('Desafio não encontrado ou acesso negado');
+        return chall;
+    }
+
+    async update(id: string, dto: UpdateChallengeDto, companyId: string) {
+        const data: any = { ...dto };
+        if (dto.startDate) data.startDate = new Date(dto.startDate);
+        if (dto.endDate) data.endDate = new Date(dto.endDate);
+
+        const res = await this.prisma.challenge.updateMany({
+            where: { id, companyId },
+            data,
+        });
+
+        if (res.count === 0) throw new BadRequestException('Desafio não encontrado ou acesso negado');
+        return { updated: res.count };
+    }
+
+    async remove(id: string, companyId: string) {
+        const res = await this.prisma.challenge.deleteMany({ where: { id, companyId } });
+        if (res.count === 0) throw new BadRequestException('Desafio não encontrado ou acesso negado');
+        return { deleted: res.count };
+    }
+}
