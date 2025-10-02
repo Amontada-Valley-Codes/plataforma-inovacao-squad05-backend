@@ -3,7 +3,7 @@ import { ChallengesService } from './challenges.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam } from '@nestjs/swagger';
 
 @ApiTags('challenges')
 @ApiBearerAuth()
@@ -41,5 +41,12 @@ export class ChallengesController {
     @ApiOperation({ summary: 'Remover desafio' })
     async remove(@Param('id') id: string, @Request() req) {
         return this.challengesService.remove(id, req.user.companyId);
+    }
+
+    @Get(':id/suggestions')
+    @ApiOperation({ summary: 'Sugerir startups aderentes a um desafio' })
+    @ApiParam({ name: 'id', description: 'ID do desafio' })
+    async suggestions(@Param('id') id: string) {
+        return this.challengesService.getSuggestedStartups(id)
     }
 }

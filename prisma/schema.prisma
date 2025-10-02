@@ -62,6 +62,7 @@ model Challenge {
   companyId   String
   company     Company          @relation(fields: [companyId], references: [id])
   ideas       Idea[]
+  match       Match[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -115,4 +116,41 @@ model Vote {
   createdAt DateTime @default(now())
 
   @@unique([ideaId, userId])
+}
+
+model Startup {
+  id             String         @id @default(cuid())
+  name           String
+  cnpj           String         @unique
+  segment        String
+  problems       String
+  technologies   String[]
+  stage          Stage
+  location       String
+  founders       String[]
+  pitch          String
+  links          Json
+
+  matches        Match[]
+
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+enum Stage {
+  IDEACAO
+  OPERACAO
+  TRACAO
+  ESCALA
+}
+
+model Match {
+  id          String     @id @default(cuid())
+  challengeId String
+  challenge   Challenge  @relation(fields: [challengeId], references: [id])
+  startupId   String
+  startup     Startup    @relation(fields: [startupId], references: [id])
+  createdAt   DateTime   @default(now())
+
+  @@unique([challengeId, startupId])
 }

@@ -74,4 +74,20 @@ export class ChallengesService {
         if (res.count === 0) throw new BadRequestException('Desafio não encontrado ou acesso negado');
         return { deleted: res.count };
     }
+
+    async getSuggestedStartups(challengeId: string) {
+        const challenge = await this.prisma.challenge.findUnique({ where: { id: challengeId } })
+        if (!challenge) throw new Error("Challenge not found")
+
+        return this.prisma.startup.findMany({
+            where: {
+                OR: [
+                    { segment: { contains: challenge.area, mode: 'insensitive' } },
+                    { technologies: { has: challenge.area } }
+                ]
+            },
+            take: 5
+        })
+    }
+
 }
