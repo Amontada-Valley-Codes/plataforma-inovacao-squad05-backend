@@ -1,8 +1,11 @@
-import { Controller, Post, Param, Get } from '@nestjs/common'
-import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger'
+import { Controller, Post, Param, Get, UseGuards } from '@nestjs/common'
+import { ApiTags, ApiOperation, ApiParam, ApiResponse, ApiBearerAuth } from '@nestjs/swagger'
 import { MatchesService } from './matchs.service'
+import { AuthGuard } from '@nestjs/passport'
 
 @ApiTags('Matches')
+@ApiBearerAuth()
+@UseGuards(AuthGuard('jwt'))
 @Controller('matches')
 export class MatchesController {
     constructor(private readonly matchesService: MatchesService) { }
