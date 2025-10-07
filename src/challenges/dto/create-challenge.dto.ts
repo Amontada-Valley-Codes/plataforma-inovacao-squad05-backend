@@ -5,15 +5,21 @@ import { ChallengeStatus } from '@prisma/client';
 export class CreateChallengeDto {
     @ApiProperty({ example: 'Desafio Sustentabilidade 2025' })
     @IsString()
-    name: string;
+    title: string;
 
     @ApiProperty({ example: 'Resolver problema X' })
     @IsString()
     description: string;
 
+    @ApiProperty({ example: 'Melhorar a resolução do problema X' })
+    objectives: string
+
     @ApiProperty({ example: 'Sustentabilidade' })
     @IsString()
     area: string;
+
+    @ApiProperty({ example: '1100 R$ ANUAL' })
+    benefits: string
 
     @ApiProperty({ example: '2025-09-01T00:00:00.000Z' })
     @IsDateString()

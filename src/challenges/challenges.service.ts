@@ -14,9 +14,11 @@ export class ChallengesService {
 
         return this.prisma.challenge.create({
             data: {
-                name: dto.name,
+                title: dto.title,
                 description: dto.description,
+                objectives: dto.objectives,
                 area: dto.area,
+                benefits: dto.benefits,
                 startDate: start,
                 endDate: end,
                 isPublic: dto.isPublic,
@@ -31,7 +33,7 @@ export class ChallengesService {
             where: { companyId },
             select: {
                 id: true,
-                name: true,
+                title: true,
                 status: true,
                 endDate: true,
                 startDate: true,

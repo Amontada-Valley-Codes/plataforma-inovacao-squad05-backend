@@ -29,7 +29,7 @@ export class IdeasService {
             include: {
                 comments: { include: { user: { select: { id: true, email: true, name: true } } } },
                 votes: { select: { userId: true } },
-                challenge: { select: { id: true, name: true } },
+                challenge: { select: { id: true, title: true } },
                 createdBy: { select: { id: true, email: true, name: true } },
             },
             orderBy: { createdAt: 'desc' },
