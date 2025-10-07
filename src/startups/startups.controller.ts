@@ -2,6 +2,7 @@ import { Controller, Get, Query, Param, UseGuards } from '@nestjs/common'
 import { ApiTags, ApiOperation, ApiQuery, ApiParam, ApiBearerAuth } from '@nestjs/swagger'
 import { StartupsService } from './startups.service'
 import { AuthGuard } from '@nestjs/passport'
+import { Startup } from '@prisma/client';
 
 @ApiTags('Startups')
 @ApiBearerAuth()
@@ -10,7 +11,18 @@ import { AuthGuard } from '@nestjs/passport'
 export class StartupsController {
     constructor(private readonly startupsService: StartupsService) { }
 
-    @Get()
+    @Get('pagineted')
+    @ApiOperation({ summary: 'Listar startups paginados' })
+    @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
+    @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+    @ApiBearerAuth()
+    async findPaginated(@Query('page') page = 1, @Query('limit') limit = 10) {
+        const parsePage = Math.max(1, Number(page));
+        const parseLimit = Math.min(50, Math.max(1, Number(limit)));
+        return this.startupsService.findPaginated(parsePage, parseLimit);
+    }
+
+    @Get('allfilters')
     @ApiOperation({ summary: 'Listar startups com filtros opcionais' })
     @ApiQuery({ name: 'segment', required: false, description: 'Segmento de atuação' })
     @ApiQuery({ name: 'technology', required: false, description: 'Tecnologia utilizada' })
@@ -20,7 +32,13 @@ export class StartupsController {
         @Query('technology') technology?: string,
         @Query('problem') problem?: string,
     ) {
-        return this.startupsService.findAll({ segment, technology, problem })
+        return this.startupsService.findAllSpecific({ segment, technology, problem })
+    }
+
+    @Get('all')
+    @ApiOperation({ summary: 'Listar todas as startups (não paginado)' })
+    async find() {
+        return this.startupsService.findAll()
     }
 
     @Get(':id')
@@ -29,4 +47,5 @@ export class StartupsController {
     async detail(@Param('id') id: string) {
         return this.startupsService.findOne(id)
     }
+
 }
