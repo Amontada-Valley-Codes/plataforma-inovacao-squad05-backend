@@ -5,7 +5,7 @@ import { PrismaService } from '../prisma/prisma.service'
 export class StartupsService {
     constructor(private prisma: PrismaService) { }
 
-    async findAll(filters: { segment?: string; technology?: string; problem?: string }) {
+    async findAllSpecific(filters: { segment?: string; technology?: string; problem?: string }) {
         return this.prisma.startup.findMany({
             where: {
                 segment: filters.segment,
@@ -17,5 +17,24 @@ export class StartupsService {
 
     async findOne(id: string) {
         return this.prisma.startup.findUnique({ where: { id } })
+    }
+
+    async findPaginated(page: number, limit: number) {
+        const [places, total] = await this.prisma.$transaction([
+            this.prisma.startup.findMany({
+                skip: (page - 1) * limit,
+                take: limit,
+                orderBy: { createdAt: 'desc' },
+            }),
+            this.prisma.startup.count(),
+        ]);
+        return {
+            data: places,
+            meta: { total, page, lastPage: Math.ceil(total / limit) },
+        };
+    }
+
+    async findAll() {
+        return this.prisma.startup.findMany()
     }
 }
