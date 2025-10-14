@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { PocsService } from './pocs.service';
-import { PocsController } from './pocs.controller';
+import { POCsService } from './pocs.service';
+import { POCsController } from './pocs.controller';
 import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
   imports: [PrismaModule],
-  providers: [PocsService],
-  controllers: [PocsController]
+  providers: [POCsService],
+  controllers: [POCsController]
 })
 export class PocsModule { }
