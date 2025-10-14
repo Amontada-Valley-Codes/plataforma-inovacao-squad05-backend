@@ -16,13 +16,13 @@ export class IdeasController {
     constructor(private readonly ideasService: IdeasService) { }
 
     @Post()
-    @ApiOperation({ summary: 'Submeter ideia (entra em GENERATION)' })
+    @ApiOperation({ summary: 'Submeter ideia a um desafio (entra em status de GENERATION)' })
     async create(@Body() dto: CreateIdeaDto, @Request() req) {
         return this.ideasService.create(dto, req.user.id || req.user.sub, req.user.companyId);
     }
 
     @Get()
-    @ApiOperation({ summary: 'Listar todas ideias da company' })
+    @ApiOperation({ summary: 'Listar todas ideias da empresa' })
     async findAll(@Request() req) {
         return this.ideasService.findAllByCompany(req.user.companyId);
     }
@@ -45,7 +45,6 @@ export class IdeasController {
         return this.ideasService.kanban(req.user.companyId, challengeId);
     }
 
-    // Atualizar status: só EVALUATOR ou MANAGER podem fazer triagem
     @Patch(':id/status')
     @UseGuards(RolesGuard)
     @Roles('EVALUATOR', 'MANAGER')

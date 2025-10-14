@@ -16,31 +16,34 @@ export class POCsController {
     @ApiOperation({ summary: 'Criar uma nova POC' })
     async create(@Body() dto: CreatePOCDto, @Req() req) {
         const companyId = req.user.companyId;
-
         return this.pocsService.create(dto, companyId);
     }
 
-    @Get('company/:companyId')
-    @ApiOperation({ summary: 'Listar os POCs da empresa do usuário logado' })
-    async listByCompany(@Param('companyId') companyId: string) {
+    @Get('company')
+    @ApiOperation({ summary: 'Listar todos os POCs da empresa do usuário logado' })
+    async listByCompany(@Req() req) {
+        const companyId = req.user.companyId;
         return this.pocsService.listByCompany(companyId);
     }
 
     @Get('challenge/:challengeId')
-    @ApiOperation({ summary: 'Listar POCs de um desafio' })
-    async listByChallenge(@Param('challengeId') challengeId: string) {
-        return this.pocsService.listByChallenge(challengeId);
+    @ApiOperation({ summary: 'Listar POCs de um desafio da empresa do usuário' })
+    async listByChallenge(@Param('challengeId') challengeId: string, @Req() req) {
+        const companyId = req.user.companyId;
+        return this.pocsService.listByChallenge(challengeId, companyId);
     }
 
     @Get(':id')
-    @ApiOperation({ summary: 'Detalhes de uma POC' })
-    async getById(@Param('id') id: string) {
-        return this.pocsService.getById(id);
+    @ApiOperation({ summary: 'Detalhes de uma POC da empresa do usuário' })
+    async getById(@Param('id') id: string, @Req() req) {
+        const companyId = req.user.companyId;
+        return this.pocsService.getById(id, companyId);
     }
 
     @Patch(':id')
-    @ApiOperation({ summary: 'Atualizar uma POC' })
-    async update(@Param('id') id: string, @Body() dto: UpdatePOCDto) {
-        return this.pocsService.update(id, dto);
+    @ApiOperation({ summary: 'Atualizar uma POC da empresa do usuário' })
+    async update(@Param('id') id: string, @Body() dto: UpdatePOCDto, @Req() req) {
+        const companyId = req.user.companyId;
+        return this.pocsService.update(id, dto, companyId);
     }
 }

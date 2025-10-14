@@ -19,21 +19,21 @@ export class MatchesController {
     }
 
     @Get('challenge/:id')
-    @ApiOperation({ summary: 'Listar startups conectadas a um desafio' })
+    @ApiOperation({ summary: 'Listar STARTUPS conectadas a um DESAFIO' })
     @ApiParam({ name: 'id', description: 'ID do desafio' })
     async listByChallenge(@Param('id') id: string) {
         return this.matchesService.listByChallenge(id)
     }
 
     @Get('startup/:id')
-    @ApiOperation({ summary: 'Listar desafios conectados a uma startup' })
+    @ApiOperation({ summary: 'Listar DESAFIOS conectados a uma STARTUP' })
     @ApiParam({ name: 'id', description: 'ID da startup' })
     async listByStartup(@Param('id') id: string) {
         return this.matchesService.listByStartup(id)
     }
 
     @Get('suggest/:challengeId')
-    @ApiOperation({ summary: 'Sugere startups para um desafio específico' })
+    @ApiOperation({ summary: 'Sugere startups para um desafio específico (baseados na area, segmento e tecnologia)' })
     @ApiParam({
         name: 'challengeId',
         description: 'ID do desafio para o qual sugerir startups',

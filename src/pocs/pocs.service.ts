@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePOCDto } from './dto/create-poc.dto';
 import { UpdatePOCDto } from './dto/update-poc.dto';
@@ -23,24 +23,34 @@ export class POCsService {
         });
     }
 
-    async listByChallenge(challengeId: string) {
+    async listByChallenge(challengeId: string, companyId: string) {
         return this.prisma.pOC.findMany({
-            where: { challengeId },
+            where: {
+                challengeId,
+                companyId, // Garante que só vemos POCs da empresa do usuário
+            },
             include: { startup: true },
         });
     }
 
-    async update(id: string, dto: UpdatePOCDto) {
+    async getById(id: string, companyId: string) {
+        const poc = await this.prisma.pOC.findUnique({
+            where: { id },
+            include: { challenge: true, startup: true, company: true },
+        });
+
+        if (!poc) throw new NotFoundException('POC não encontrada');
+        if (poc.companyId !== companyId)
+            throw new ForbiddenException('Acesso negado a POC de outra empresa');
+
+        return poc;
+    }
+
+    async update(id: string, dto: UpdatePOCDto, companyId: string) {
+        const poc = await this.getById(id, companyId); // Garante validação de empresa
         return this.prisma.pOC.update({
             where: { id },
             data: dto,
-        });
-    }
-
-    async getById(id: string) {
-        return this.prisma.pOC.findUnique({
-            where: { id },
-            include: { challenge: true, startup: true, company: true },
         });
     }
 }
