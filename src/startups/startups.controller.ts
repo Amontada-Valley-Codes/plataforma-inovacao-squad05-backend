@@ -22,6 +22,12 @@ export class StartupsController {
         return this.startupsService.findPaginated(parsePage, parseLimit);
     }
 
+    @Get('all')
+    @ApiOperation({ summary: 'Listar todas as startups (não paginado)' })
+    async find() {
+        return this.startupsService.findAll()
+    }
+
     @Get('allfilters')
     @ApiOperation({ summary: 'Listar startups com filtros opcionais' })
     @ApiQuery({ name: 'segment', required: false, description: 'Segmento de atuação' })
@@ -35,11 +41,6 @@ export class StartupsController {
         return this.startupsService.findAllSpecific({ segment, technology, problem })
     }
 
-    @Get('all')
-    @ApiOperation({ summary: 'Listar todas as startups (não paginado)' })
-    async find() {
-        return this.startupsService.findAll()
-    }
 
     @Get(':id')
     @ApiOperation({ summary: 'Detalhar uma startup específica' })

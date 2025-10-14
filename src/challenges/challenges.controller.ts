@@ -13,14 +13,14 @@ export class ChallengesController {
     constructor(private readonly challengesService: ChallengesService) { }
 
     @Post()
-    @ApiOperation({ summary: 'Criar desafio (pertence à company do user autenticado)' })
+    @ApiOperation({ summary: 'Criar desafio (pertence à empresa do usuário autenticado)' })
     async create(@Body() dto: CreateChallengeDto, @Request() req) {
         const userId = req.user.id || req.user.sub;
         return this.challengesService.create(dto, req.user.companyId, userId);
     }
 
     @Get()
-    @ApiOperation({ summary: 'Listar desafios da company do usuário' })
+    @ApiOperation({ summary: 'Listar desafios da empresa do usuário' })
     async findAll(@Request() req) {
         return this.challengesService.findAll(req.user.companyId);
     }
@@ -32,7 +32,7 @@ export class ChallengesController {
     }
 
     @Put(':id')
-    @ApiOperation({ summary: 'Atualizar desafio (mesma company)' })
+    @ApiOperation({ summary: 'Atualizar desafio (mesma empresa)' })
     async update(@Param('id') id: string, @Body() dto: UpdateChallengeDto, @Request() req) {
         return this.challengesService.update(id, dto, req.user.companyId);
     }

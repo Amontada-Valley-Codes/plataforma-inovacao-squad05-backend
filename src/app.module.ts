@@ -7,8 +7,10 @@ import { ChallengesModule } from './challenges/challenges.module';
 import { IdeaModule } from './idea/idea.module';
 import { StartupsModule } from './startups/startups.module';
 import { MatchsModule } from './matchs/matchs.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { PocsModule } from './pocs/pocs.module';
 @Module({
-  imports: [PrismaModule, AuthModule, UserModule, CompaniesModule, ChallengesModule, IdeaModule, StartupsModule, MatchsModule],
+  imports: [PrismaModule, AuthModule, UserModule, CompaniesModule, ChallengesModule, IdeaModule, StartupsModule, MatchsModule, DashboardModule, PocsModule],
   controllers: [],
   providers: [],
 })

@@ -12,6 +12,7 @@ export class CreateChallengeDto {
     description: string;
 
     @ApiProperty({ example: 'Melhorar a resolução do problema X' })
+    @IsString()
     objectives: string
 
     @ApiProperty({ example: 'Sustentabilidade' })
@@ -19,6 +20,7 @@ export class CreateChallengeDto {
     area: string;
 
     @ApiProperty({ example: '1100 R$ ANUAL' })
+    @IsString()
     benefits: string
 
     @ApiProperty({ example: '2025-09-01T00:00:00.000Z' })

@@ -39,6 +39,7 @@ model Company {
   users       User[]
   challenges  Challenge[]
   ideas       Idea[]
+  pocs        POC[]
   createdAt   DateTime @default(now())
 }
 
@@ -65,6 +66,7 @@ model Challenge {
   company     Company          @relation(fields: [companyId], references: [id])
   ideas       Idea[]
   match       Match[]
+  pocs        POC[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -134,6 +136,7 @@ model Startup {
   links          Json
 
   matches        Match[]
+  pocs           POC[]
 
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
@@ -155,4 +158,30 @@ model Match {
   createdAt   DateTime   @default(now())
 
   @@unique([challengeId, startupId])
+}
+
+model POC {
+  id          String    @id @default(cuid())
+  name        String
+  description String
+  status      POCStatus @default(PENDING)
+
+  companyId   String
+  company     Company   @relation(fields: [companyId], references: [id])
+
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+
+  startupId   String
+  startup     Startup   @relation(fields: [startupId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum POCStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
 }
