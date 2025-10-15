@@ -21,4 +21,5 @@ export class DashboardController {
         const companyId = req.user.companyId;
         return this.dashboardService.getCompanyDashboard(companyId);
     }
+
 }
