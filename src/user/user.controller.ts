@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Req, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Get, Req, UseGuards, Delete, Param } from '@nestjs/common';
 import { UsersService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { AuthGuard } from '@nestjs/passport';
@@ -25,5 +25,12 @@ export class UsersController {
     @ApiOperation({ summary: 'Listar usuários da empresa logada' })
     async findAll(@Req() req) {
         return this.usersService.findAllByCompany(req.user);
+    }
+
+    @Delete(':id')
+    @Roles('MANAGER')
+    @ApiOperation({ summary: 'Deletar usuário' })
+    async delete(@Param('id') id: string, @Req() req) {
+        return this.usersService.deleteUser(id, req.user);
     }
 }

@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -50,5 +50,26 @@ export class UsersService {
         return this.prisma.user.findMany({
             where: { companyId: currentUser.companyId },
         });
+    }
+
+    async deleteUser(id: string, currentUser: any) {
+        const user = await this.prisma.user.findUnique({ where: { id } });
+
+        if (!user) {
+            throw new BadRequestException('Usuário não encontrado');
+        }
+
+        // Verifica se o usuário logado é MANAGER
+        if (currentUser.role !== 'MANAGER') {
+            throw new ForbiddenException('Apenas gestores podem deletar usuários.');
+        }
+
+        // Verifica se o usuário pertence à mesma empresa do manager
+        if (user.companyId !== currentUser.companyId) {
+            throw new ForbiddenException('Você só pode deletar usuários da sua empresa.');
+        }
+
+        // Tudo certo, pode deletar
+        return this.prisma.user.delete({ where: { id } });
     }
 }
