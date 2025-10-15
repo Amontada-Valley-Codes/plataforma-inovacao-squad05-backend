@@ -7,10 +7,14 @@ import { UpdateChallengeDto } from './dto/update-challenge.dto';
 export class ChallengesService {
     constructor(private prisma: PrismaService) { }
 
+
     async create(dto: CreateChallengeDto, companyId: string, userId: string) {
         const start = new Date(dto.startDate);
         const end = new Date(dto.endDate);
-        if (end <= start) throw new BadRequestException('Data de fim deve ser posterior à data de início');
+
+        if (end <= start) {
+            throw new BadRequestException('Data de fim deve ser posterior à data de início');
+        }
 
         return this.prisma.challenge.create({
             data: {
@@ -24,9 +28,18 @@ export class ChallengesService {
                 isPublic: dto.isPublic,
                 status: dto.status || 'DRAFT',
                 companyId,
+                createdById: userId,
+            },
+            include: {
+                createdBy: {
+                    select: {
+                        name: true,
+                    },
+                },
             },
         });
     }
+
 
     async findAll(companyId: string) {
         return this.prisma.challenge.findMany({
@@ -34,10 +47,19 @@ export class ChallengesService {
             select: {
                 id: true,
                 title: true,
+                description: true,
+                objectives: true,
+                area: true,
+                benefits: true,
                 status: true,
                 endDate: true,
                 startDate: true,
                 isPublic: true,
+                createdBy: {
+                    select: {
+                        name: true,
+                    },
+                },
             },
             orderBy: { endDate: 'asc' },
         });
@@ -51,8 +73,14 @@ export class ChallengesService {
                     select: { id: true, title: true, status: true, createdAt: true },
                     orderBy: { createdAt: 'desc' },
                 },
+                createdBy: {
+                    select: {
+                        name: true,
+                    },
+                },
             },
         });
+
         if (!chall) throw new BadRequestException('Desafio não encontrado ou acesso negado');
         return chall;
     }
@@ -79,7 +107,7 @@ export class ChallengesService {
 
     async getSuggestedStartups(challengeId: string) {
         const challenge = await this.prisma.challenge.findUnique({ where: { id: challengeId } })
-        if (!challenge) throw new Error("Challenge not found")
+        if (!challenge) throw new Error("Desafio não encontrado");
 
         return this.prisma.startup.findMany({
             where: {

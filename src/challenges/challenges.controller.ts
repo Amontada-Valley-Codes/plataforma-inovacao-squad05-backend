@@ -16,7 +16,9 @@ export class ChallengesController {
     @ApiOperation({ summary: 'Criar desafio (pertence à empresa do usuário autenticado)' })
     async create(@Body() dto: CreateChallengeDto, @Request() req) {
         const userId = req.user.id || req.user.sub;
-        return this.challengesService.create(dto, req.user.companyId, userId);
+        const companyId = req.user.companyId;
+
+        return this.challengesService.create(dto, companyId, userId);
     }
 
     @Get()
