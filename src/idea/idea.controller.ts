@@ -47,7 +47,7 @@ export class IdeasController {
 
     @Patch(':id/status')
     @UseGuards(RolesGuard)
-    @Roles('EVALUATOR', 'MANAGER')
+    @Roles('EVALUATOR', 'MANAGER', 'HUB_ADMIN')
     @ApiOperation({ summary: 'Atualizar status da ideia (avaliadores/gestores)' })
     async updateStatus(@Param('id') id: string, @Body() dto: UpdateIdeaStatusDto, @Request() req) {
         return this.ideasService.updateStatus(id, dto, req.user.companyId);

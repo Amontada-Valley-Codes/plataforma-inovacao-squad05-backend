@@ -16,10 +16,16 @@ export class IdeasService {
                 title: dto.title,
                 description: dto.description,
                 challengeId: dto.challengeId,
-                createdById: userId,
                 companyId,
                 status: 'GENERATION',
-            },
+                createdById: userId,
+            }, include: {
+                createdBy:
+                {
+                    select:
+                        { name: true }
+                }
+            }
         });
     }
 

@@ -1,9 +1,9 @@
-import { Controller, Post, Get, Param, Body, UseGuards, Request, Put, Delete } from '@nestjs/common';
+import { Controller, Post, Get, Param, Body, UseGuards, Request, Put, Delete, Query, Req, BadRequestException } from '@nestjs/common';
 import { ChallengesService } from './challenges.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiQuery } from '@nestjs/swagger';
 
 @ApiTags('challenges')
 @ApiBearerAuth()
@@ -19,6 +19,69 @@ export class ChallengesController {
         const companyId = req.user.companyId;
 
         return this.challengesService.create(dto, companyId, userId);
+    }
+
+    @Get('last')
+    @ApiOperation({ summary: 'Retorna o último desafio criado da empresa do usuário logado' })
+    @ApiBearerAuth()
+    async getLastChallenge(@Req() req) {
+        const companyId = req.user.companyId; // pega a empresa do JWT
+        return this.challengesService.getLastChallenge(companyId);
+    }
+
+    @Get('next')
+    @ApiOperation({
+        summary: 'Retorna o próximo desafio da empresa do usuário logado, sequencialmente',
+        description: 'Se não passar lastId, retorna o último desafio criado. Caso passe lastId, retorna o próximo desafio mais antigo em relação a esse.',
+    })
+    @ApiQuery({
+        name: 'lastId',
+        required: false,
+        description: 'ID do último desafio retornado para paginação sequencial',
+        example: 'clh8f3k0f0000abcd1234',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Desafio encontrado com todas as informações',
+        schema: {
+            example: {
+                id: 'clh8f3k0f0000abcd1234',
+                title: 'Desafio de Inovação 1',
+                description: 'Descrição completa do desafio',
+                objectives: 'Objetivos do desafio',
+                area: 'Saúde',
+                benefits: 'Benefícios esperados',
+                status: 'OPEN',
+                startDate: '2025-10-01T00:00:00.000Z',
+                endDate: '2025-10-31T23:59:59.000Z',
+                isPublic: true,
+                createdAt: '2025-10-01T10:00:00.000Z',
+                updatedAt: '2025-10-01T10:00:00.000Z',
+                createdBy: {
+                    id: 'user123',
+                    name: 'João Silva'
+                },
+                ideas: [
+                    {
+                        id: 'idea123',
+                        title: 'Ideia 1',
+                        status: 'GENERATION',
+                        createdAt: '2025-10-01T11:00:00.000Z'
+                    },
+                    {
+                        id: 'idea124',
+                        title: 'Ideia 2',
+                        status: 'IDEATION',
+                        createdAt: '2025-10-02T09:00:00.000Z'
+                    }
+                ]
+            }
+        }
+    })
+    @ApiBearerAuth()
+    async getNextChallenge(@Req() req, @Query('lastId') lastId?: string) {
+        const companyId = req.user.companyId;
+        return this.challengesService.getNextChallenge(companyId, lastId);
     }
 
     @Get()
@@ -51,4 +114,6 @@ export class ChallengesController {
     async suggestions(@Param('id') id: string) {
         return this.challengesService.getSuggestedStartups(id)
     }
+
+
 }
