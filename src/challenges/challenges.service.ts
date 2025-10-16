@@ -120,4 +120,51 @@ export class ChallengesService {
         })
     }
 
+    async getLastChallenge(companyId: string) {
+        const challenge = await this.prisma.challenge.findFirst({
+            where: { companyId },
+            orderBy: { createdAt: 'desc' }, // pega o último criado
+            include: {
+                createdBy: { select: { id: true, name: true } }, // info de quem criou
+                ideas: {
+                    select: { id: true, title: true, status: true, createdAt: true },
+                    orderBy: { createdAt: 'desc' },
+                },
+            },
+        });
+
+        if (!challenge) {
+            throw new BadRequestException('Nenhum desafio encontrado para sua empresa');
+        }
+
+        return challenge;
+    }
+
+    async getNextChallenge(companyId: string, lastId?: string) {
+        const where: any = { companyId };
+
+        // Se enviou lastId, pegamos desafios criados antes desse id (ordem decrescente)
+        if (lastId) {
+            const lastChallenge = await this.prisma.challenge.findUnique({ where: { id: lastId } });
+            if (!lastChallenge) throw new BadRequestException('Desafio anterior não encontrado');
+
+            where.createdAt = { lt: lastChallenge.createdAt }; // pega só desafios mais antigos
+        }
+
+        const nextChallenge = await this.prisma.challenge.findFirst({
+            where,
+            orderBy: { createdAt: 'desc' }, // do mais recente pro mais antigo
+            include: {
+                createdBy: { select: { id: true, name: true } },
+                ideas: {
+                    select: { id: true, title: true, status: true, createdAt: true },
+                    orderBy: { createdAt: 'desc' },
+                },
+            },
+        });
+
+        if (!nextChallenge) throw new BadRequestException('Nenhum desafio encontrado');
+
+        return nextChallenge;
+    }
 }
