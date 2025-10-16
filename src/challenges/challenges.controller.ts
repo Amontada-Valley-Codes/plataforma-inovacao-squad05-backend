@@ -4,6 +4,7 @@ import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiQuery } from '@nestjs/swagger';
+import { Challenge } from '@prisma/client';
 
 @ApiTags('challenges')
 @ApiBearerAuth()
@@ -19,6 +20,12 @@ export class ChallengesController {
         const companyId = req.user.companyId;
 
         return this.challengesService.create(dto, companyId, userId);
+    }
+
+    @ApiOperation({ summary: 'Listar desafios públicos' })
+    @Get('publics')
+    async getChallengesIsPublic(): Promise<Challenge[]> {
+        return this.challengesService.getChallengesIsPublic();
     }
 
     @Get('last')

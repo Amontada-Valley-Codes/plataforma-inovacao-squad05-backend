@@ -2,6 +2,7 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
+import { Challenge } from '@prisma/client';
 
 @Injectable()
 export class ChallengesService {
@@ -167,4 +168,19 @@ export class ChallengesService {
 
         return nextChallenge;
     }
+
+     async getChallengesIsPublic(): Promise<Challenge[]> {
+        return this.prisma.challenge.findMany({
+            where: {
+                isPublic: true,
+            },
+        });
+    }
+    async getChallengeById(id: string): Promise<Challenge | null> {
+        return this.prisma.challenge.findUnique({ where: { id } });
+    }
+
+
+
+
 }
