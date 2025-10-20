@@ -2,6 +2,7 @@ import { Injectable, BadRequestException, ConflictException } from '@nestjs/comm
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateIdeaDto } from './dto/create-idea.dto';
 import { UpdateIdeaStatusDto } from './dto/update-idea-status.dto';
+import { UpdateIdeaDto } from './dto/update-idea.dto';
 
 @Injectable()
 export class IdeasService {
@@ -131,6 +132,32 @@ export class IdeasService {
             throw e;
         }
     }
+
+
+    async update(id: string, dto: UpdateIdeaDto, companyId: string) {
+        const idea = await this.prisma.idea.findUnique({ where: { id } });
+
+        if (!idea || idea.companyId !== companyId) {
+            throw new BadRequestException('Ideia inválida ou não pertence à sua empresa');
+        }
+
+        return this.prisma.idea.update({
+            where: { id },
+            data: {
+                ...(dto.title && { title: dto.title }),
+                ...(dto.description && { description: dto.description }),
+                // ...(dto.challengeId && { challengeId: dto.challengeId }), para não precisar validar o challenge novamente
+            },
+            include: {
+                createdBy: {
+                    select: {
+                        name: true,
+                    },
+                },
+            },
+        });
+    }
+
 
     async delete(id: string, companyId: string) {
 
