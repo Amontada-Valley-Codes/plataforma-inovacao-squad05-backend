@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Request, UseGuards, Param, Patch } from '@nestjs/common';
+import { Controller, Post, Get, Body, Request, UseGuards, Param, Patch, Delete, Req } from '@nestjs/common';
 import { IdeasService } from './idea.service';
 import { CreateIdeaDto } from './dto/create-idea.dto';
 import { UpdateIdeaStatusDto } from './dto/update-idea-status.dto';
@@ -64,4 +64,20 @@ export class IdeasController {
     async vote(@Param('id') id: string, @Request() req) {
         return this.ideasService.vote(id, req.user.id || req.user.sub, req.user.companyId);
     }
+
+
+    
+@Delete(':id')
+async deleteIdea(
+    @Param('id') id: string,
+    @Req() req: any 
+) {
+    const userId = req.user.id;
+    const companyId = req.user.companyId;
+
+    return this.ideasService.delete(id, companyId);
+}
+
+
+
 }

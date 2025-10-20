@@ -113,4 +113,18 @@ export class IdeasService {
             throw e;
         }
     }
+
+    async delete(id: string, companyId: string) {
+
+        const idea = await this.prisma.idea.findUnique({ where: { id } });
+
+        if (!idea || idea.companyId !== companyId) {
+            throw new BadRequestException('Ideia inválida ou não pertence à sua empresa');
+        }
+
+        return this.prisma.idea.delete({
+            where: { id },
+        });
+    }
+
 }
