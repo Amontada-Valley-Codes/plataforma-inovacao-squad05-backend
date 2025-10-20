@@ -97,9 +97,27 @@ export class IdeasService {
 
     async comment(ideaId: string, userId: string, content: string, companyId: string) {
         const idea = await this.prisma.idea.findUnique({ where: { id: ideaId } });
-        if (!idea || idea.companyId !== companyId) throw new BadRequestException('Idea não encontrada ou acesso negado');
-        return this.prisma.comment.create({ data: { ideaId, userId, content } });
+
+        if (!idea || idea.companyId !== companyId) {
+            throw new BadRequestException('Ideia não encontrada ou acesso negado');
+        }
+
+        return this.prisma.comment.create({
+            data: {
+                ideaId,
+                userId,
+                content,
+            },
+            include: {
+                user: {
+                    select: {
+                        name: true,
+                    },
+                },
+            },
+        });
     }
+
 
     async vote(ideaId: string, userId: string, companyId: string) {
         const idea = await this.prisma.idea.findUnique({ where: { id: ideaId } });

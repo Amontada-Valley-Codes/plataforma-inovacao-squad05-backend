@@ -65,18 +65,16 @@ export class IdeasController {
         return this.ideasService.vote(id, req.user.id || req.user.sub, req.user.companyId);
     }
 
+    @Delete(':id')
+    async deleteIdea(
+        @Param('id') id: string,
+        @Req() req: any
+    ) {
+        const userId = req.user.id;
+        const companyId = req.user.companyId;
 
-    
-@Delete(':id')
-async deleteIdea(
-    @Param('id') id: string,
-    @Req() req: any 
-) {
-    const userId = req.user.id;
-    const companyId = req.user.companyId;
-
-    return this.ideasService.delete(id, companyId);
-}
+        return this.ideasService.delete(id, companyId);
+    }
 
 
 
