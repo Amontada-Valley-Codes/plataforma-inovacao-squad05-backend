@@ -64,7 +64,6 @@ export class IdeasController {
         return this.ideasService.update(id, dto, companyId);
     }
 
-
     @Post(':id/comment')
     @ApiOperation({ summary: 'Comentar em uma ideia' })
     async comment(@Param('id') id: string, @Body() dto: CreateCommentDto, @Request() req) {

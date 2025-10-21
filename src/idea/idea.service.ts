@@ -158,7 +158,6 @@ export class IdeasService {
         });
     }
 
-
     async delete(id: string, companyId: string) {
 
         const idea = await this.prisma.idea.findUnique({ where: { id } });
