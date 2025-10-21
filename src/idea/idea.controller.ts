@@ -54,6 +54,7 @@ export class IdeasController {
         return this.ideasService.updateStatus(id, dto, req.user.companyId);
     }
 
+    @ApiOperation({ summary: 'Atualizar uma ideia(parcialmente)' })
     @Put(':id')
     async updateIdea(
         @Param('id') id: string,
@@ -76,6 +77,7 @@ export class IdeasController {
         return this.ideasService.vote(id, req.user.id || req.user.sub, req.user.companyId);
     }
 
+    @ApiOperation({ summary: 'Deletar uma ideia' })
     @Delete(':id')
     async deleteIdea(
         @Param('id') id: string,
@@ -86,7 +88,4 @@ export class IdeasController {
 
         return this.ideasService.delete(id, companyId);
     }
-
-
-
 }
