@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Request, UseGuards, Param, Patch } from '@nestjs/common';
+import { Controller, Post, Get, Body, Request, UseGuards, Param, Patch, Delete, Req, Put } from '@nestjs/common';
 import { IdeasService } from './idea.service';
 import { CreateIdeaDto } from './dto/create-idea.dto';
 import { UpdateIdeaStatusDto } from './dto/update-idea-status.dto';
@@ -7,6 +7,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { Roles } from 'src/auth/roles.decorator';
 import { RolesGuard } from 'src/auth/roles.guard';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { UpdateIdeaDto } from './dto/update-idea.dto';
 
 @ApiTags('ideas')
 @ApiBearerAuth()
@@ -53,6 +54,16 @@ export class IdeasController {
         return this.ideasService.updateStatus(id, dto, req.user.companyId);
     }
 
+    @Put(':id')
+    async updateIdea(
+        @Param('id') id: string,
+        @Body() dto: UpdateIdeaDto,
+        @Req() req: any
+    ) {
+        const companyId = req.user.companyId;
+        return this.ideasService.update(id, dto, companyId);
+    }
+
     @Post(':id/comment')
     @ApiOperation({ summary: 'Comentar em uma ideia' })
     async comment(@Param('id') id: string, @Body() dto: CreateCommentDto, @Request() req) {
@@ -64,4 +75,18 @@ export class IdeasController {
     async vote(@Param('id') id: string, @Request() req) {
         return this.ideasService.vote(id, req.user.id || req.user.sub, req.user.companyId);
     }
+
+    @Delete(':id')
+    async deleteIdea(
+        @Param('id') id: string,
+        @Req() req: any
+    ) {
+        const userId = req.user.id;
+        const companyId = req.user.companyId;
+
+        return this.ideasService.delete(id, companyId);
+    }
+
+
+
 }
