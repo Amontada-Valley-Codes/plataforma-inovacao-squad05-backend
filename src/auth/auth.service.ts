@@ -24,20 +24,25 @@ export class AuthService {
     }
 
     async login(credentials: LoginDto) {
-        const user = await this.validateUser(
-            credentials.email,
-            credentials.password
-        )
+        const user = await this.validateUser(credentials.email, credentials.password);
+
+        const company = await this.prisma.company.findUnique({
+            where: { id: user.companyId },
+            select: { name: true },
+        });
 
         const payload = {
             userId: user.id,
             name: user.name,
             email: user.email,
             role: user.role,
-            companyId: user.companyId
-        }
+            companyId: user.companyId,
+            companyName: company?.name || null, // 👈 aqui vem o nome da empresa
+        };
+
         return {
-            access_token: this.jwt.sign(payload)
-        }
+            access_token: this.jwt.sign(payload),
+        };
     }
+
 }
