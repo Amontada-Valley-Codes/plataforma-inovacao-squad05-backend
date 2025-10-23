@@ -1,98 +1,120 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+💡 Plataforma de Inovação – Backend (Squad 05)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Este é o backend da Plataforma de Inovação, desenvolvido pelo Squad 05 da equipe Amontada Valley Codes.
+Ele fornece a API responsável por gerenciar usuários, ideias/projetos e permissões dentro da plataforma.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+🧠 Sobre o Projeto
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+A ideia central do projeto é conectar pessoas que têm ideias inovadoras a mentores e administradores, criando um ambiente colaborativo.
+No backend, nós assumimos as seguintes responsabilidades:
 
-## Project setup
+Cadastro e autenticação de usuários (com diferentes perfis: comum, avaliador, gestor)
 
-```bash
-$ npm install
-```
+Criação, leitura, atualização e exclusão de ideias/projetos
 
-## Compile and run the project
+Controle de acesso com base em papéis de usuário
 
-```bash
-# development
-$ npm run start
+Validação de dados e tratamento de erros para tornar a API mais confiável
 
-# watch mode
-$ npm run start:dev
+Preparação para integração com um frontend que consumirá essas rotas
 
-# production mode
-$ npm run start:prod
-```
+---
 
-## Run tests
+⚙️ Tecnologias Utilizadas
+🧱 Linguagem e Ambiente
 
-```bash
-# unit tests
-$ npm run test
+- TypeScript → linguagem principal do projeto
 
-# e2e tests
-$ npm run test:e2e
+- Node.js → ambiente de execução JavaScript no servidor
 
-# test coverage
-$ npm run test:cov
-```
+---
 
-## Deployment
+🚀 Framework
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+- NestJS (v11) → framework principal para construção da API REST (modular, tipado e baseado em decorators)
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+- @nestjs/common, @nestjs/passport, @nestjs/swagge, @nestjs/passport
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+- Usa o padrão modular + injeção de dependência, comum em projetos escaláveis
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+---
+🗄️ Banco de Dados e ORM
 
-## Resources
+- Prisma ORM (v6) → ferramenta moderna de acesso ao banco de dados
 
-Check out a few resources that may come in handy when working with NestJS:
+- Utilizado com PostgreSQL (confirmado por você)
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+- Arquivos de configuração geralmente ficam em /prisma/schema.prisma
 
-## Support
+- Seeds automáticos:
+  prisma/seed.ts
+  prisma/seed_startup.ts
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+---
 
-## Stay in touch
+🔐 Autenticação e Segurança
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Passport → middleware de autenticação
 
-## License
+Passport-JWT → autenticação baseada em tokens JWT
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+@nestjs/jwt e @nestjs/passport → integrações do NestJS com o Passport
+
+bcrypt → criptografia de senhas
+
+---
+
+📋 Validação e Transformação de Dados
+
+class-validator → validação de DTOs (Data Transfer Objects)
+
+class-transformer → transformação de objetos (ex: excluir campos sensíveis no retorno da API)
+
+---
+
+📘 Documentação da API
+
+- Swagger (via @nestjs/swagger) → geração automática de documentação interativa da API
+
+- A documentação provavelmente está disponível em:
+👉 http://localhost:3000/api.
+
+---
+
+🧩 Scripts Importantes
+
+- Script	Descrição
+- start	Inicia o servidor
+- start:dev	Inicia o servidor em modo de desenvolvimento com hot reload
+- build	Compila o projeto TypeScript
+- seed / seed:startup	Popula o banco de dados com dados iniciais
+
+---
+
+📦 Banco e Ferramentas Externas
+
+- PostgreSQL → banco de dados relacional usado com o Prisma
+  Docker → Uso para containerização e deploy
+
+---
+
+🧭 Resumo das Principais Tecnologias
+
+** Categoria	Tecnologia **
+- Linguagem	      TypeScript
+- Framework   	  NestJS
+- ORM         	  Prisma
+- Banco de Dados	PostgreSQL
+- Autenticação	  JWT + Passport
+- Validação	      class-validator
+- Documentação	  Swagger
+
+---
+
+##Autores GitHub    Links
+- FrankFeitosa      https://github.com/FrankFeitosa
+- Luanavitoria20    https://github.com/Luanavitoria20
+- marcos02193       https://github.com/marcos02193
+- Nneettoo01        https://github.com/Nneettoo01
