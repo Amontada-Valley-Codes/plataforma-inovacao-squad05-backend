@@ -6,8 +6,9 @@ import { CreateCommentDto } from './dto/create-comment.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from 'src/auth/roles.decorator';
 import { RolesGuard } from 'src/auth/roles.guard';
-import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { UpdateIdeaDto } from './dto/update-idea.dto';
+import { IdeaResponseDto } from './dto/response-idea.dto';
 
 @ApiTags('ideas')
 @ApiBearerAuth()
@@ -17,13 +18,15 @@ export class IdeasController {
     constructor(private readonly ideasService: IdeasService) { }
 
     @Post()
-    @ApiOperation({ summary: 'Submeter ideia a um desafio (entra em status de GENERATION)' })
+    @ApiOperation({ summary: 'Submeter ideia a um desafio (entra em status de GENERATION)', description: 'Associa uma idea a um desafio existente' })
+    @ApiResponse({ status: 201, description: 'Ideia submetida', type: IdeaResponseDto })
     async create(@Body() dto: CreateIdeaDto, @Request() req) {
         return this.ideasService.create(dto, req.user.id || req.user.sub, req.user.companyId);
     }
 
     @Get()
-    @ApiOperation({ summary: 'Listar todas ideias da empresa' })
+    @ApiOperation({ summary: 'Listar todas ideias da empresa', description: 'Lista todas as ideias da empresa do usuário logado' })
+    @ApiResponse({ status: 200, description: 'Ideias da empresa listadas' })
     async findAll(@Request() req) {
         return this.ideasService.findAllByCompany(req.user.companyId);
     }
