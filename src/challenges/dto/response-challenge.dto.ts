@@ -1,100 +1,51 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-export class IdeaSummaryDto {
-    @ApiProperty({ example: 'idea123', description: 'ID da ideia' })
-    id: string;
-
-    @ApiProperty({ example: 'Ideia revolucionária', description: 'Título da ideia' })
-    title: string;
-
-    @ApiProperty({ example: 'GENERATION', description: 'Status atual da ideia' })
-    status: string;
-
-    @ApiProperty({
-        example: '2025-10-02T09:00:00.000Z',
-        description: 'Data de criação da ideia',
-    })
-    createdAt: Date;
-}
-
-export class CreatedByDto {
-    @ApiProperty({ example: 'user123', description: 'ID do usuário criador do desafio' })
-    id: string;
-
-    @ApiProperty({ example: 'João Silva', description: 'Nome do usuário criador' })
-    name: string;
-}
-
 export class ChallengeResponseDto {
-    @ApiProperty({ example: 'clh8f3k0f0000abcd1234', description: 'ID do desafio' })
+    @ApiProperty({ example: 'clh8f3k0f0000abcd1234' })
     id: string;
 
-    @ApiProperty({ example: 'Desafio de Inovação', description: 'Título do desafio' })
+    @ApiProperty({ example: 'Desafio de Inovação Sustentável' })
     title: string;
 
-    @ApiProperty({
-        example: 'Resolver gargalos na cadeia logística da empresa',
-        description: 'Descrição detalhada do desafio',
-    })
+    @ApiProperty({ example: 'Explorar soluções para logística reversa.' })
     description: string;
 
-    @ApiProperty({
-        example: 'Melhorar eficiência em 30%',
-        description: 'Objetivos esperados com o desafio',
-    })
+    @ApiProperty({ example: 'Reduzir impacto ambiental no transporte de insumos.' })
     objectives: string;
 
-    @ApiProperty({
-        example: 'Logística',
-        description: 'Área temática do desafio',
-    })
+    @ApiProperty({ example: 'Sustentabilidade' })
     area: string;
 
-    @ApiProperty({
-        example: 'Parcerias estratégicas, visibilidade, aprendizado',
-        description: 'Benefícios oferecidos às startups participantes',
-    })
+    @ApiProperty({ example: 'Parceria e visibilidade no setor.' })
     benefits: string;
 
-    @ApiProperty({
-        example: 'OPEN',
-        description: 'Status atual do desafio (ex: DRAFT, OPEN, CLOSED)',
-    })
+    @ApiProperty({ example: 'OPEN' })
     status: string;
 
-    @ApiProperty({
-        example: '2025-10-01T00:00:00.000Z',
-        description: 'Data de início do desafio',
-    })
+    @ApiProperty({ example: '2025-10-01T00:00:00.000Z' })
     startDate: Date;
 
-    @ApiProperty({
-        example: '2025-10-31T23:59:59.000Z',
-        description: 'Data de término do desafio',
-    })
+    @ApiProperty({ example: '2025-10-31T23:59:59.000Z' })
     endDate: Date;
 
-    @ApiProperty({
-        example: true,
-        description: 'Indica se o desafio é público',
-    })
+    @ApiProperty({ example: true })
     isPublic: boolean;
 
-    @ApiProperty({
-        example: '2025-10-01T10:00:00.000Z',
-        description: 'Data de criação do desafio',
-    })
+    @ApiProperty({ example: '2025-10-01T10:00:00.000Z' })
     createdAt: Date;
 
+
     @ApiProperty({
-        example: '2025-10-01T12:00:00.000Z',
-        description: 'Data da última atualização',
+        example: [
+            { id: 'idea1', title: 'Ideia Sustentável', status: 'IDEATION' },
+            { id: 'idea2', title: 'App Verde', status: 'VALIDATION' },
+        ],
     })
-    updatedAt: Date;
+    ideas?: { id: string; title: string; status: string; createdAt: Date }[];
 
-    @ApiProperty({ type: CreatedByDto })
-    createdBy: CreatedByDto;
-
-    @ApiProperty({ type: [IdeaSummaryDto], description: 'Lista de ideias associadas ao desafio' })
-    ideas: IdeaSummaryDto[];
+    @ApiProperty({
+        example: { name: 'João Silva' },
+        description: 'Usuário que criou o desafio',
+    })
+    createdBy: { name: string };
 }

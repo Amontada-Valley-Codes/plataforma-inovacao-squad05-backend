@@ -24,8 +24,8 @@ import {
     ApiResponse,
     ApiQuery,
 } from '@nestjs/swagger';
-import { Challenge } from '@prisma/client';
 import { ChallengeResponseDto } from './dto/response-challenge.dto';
+import { ChallengeListResponseDto } from './dto/challenge-list-response.dto';
 
 @ApiTags('Challenges')
 @ApiBearerAuth()
@@ -44,6 +44,7 @@ export class ChallengesController {
     @ApiResponse({
         status: 201,
         description: 'Desafio criado com sucesso.',
+        type: ChallengeResponseDto,
     })
     @ApiResponse({
         status: 400,
@@ -64,27 +65,35 @@ export class ChallengesController {
     @ApiResponse({
         status: 200,
         description: 'Lista de desafios públicos retornada com sucesso.',
-        schema: { example: {} }
+        type: [ChallengeListResponseDto],
     })
-    async getChallengesIsPublic(): Promise<Challenge[]> {
+    async getChallengesIsPublic() {
         return this.challengesService.getChallengesIsPublic();
     }
 
     // 🕐 Último desafio criado pela empresa
     @Get('last')
-    @ApiOperation({ summary: 'Retorna o último desafio da empresa do usuário logado' })
-    @ApiResponse({ status: 200, type: ChallengeResponseDto })
+    @ApiOperation({
+        summary: 'Retorna o último desafio da empresa do usuário logado',
+        description:
+            'Busca o desafio mais recentemente criado pela empresa vinculada ao usuário autenticado.',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Último desafio criado pela empresa retornado com sucesso.',
+        type: ChallengeResponseDto,
+    })
     async getLastChallenge(@Req() req) {
         const companyId = req.user.companyId;
         return this.challengesService.getLastChallenge(companyId);
     }
 
-    // 🔁 Próximo desafio
+    // 🔁 Próximo desafio (paginado)
     @Get('next')
     @ApiOperation({
-        summary: 'Retorna o próximo desafio da empresa do usuário logado, em ordem decrescente',
+        summary: 'Retorna o próximo desafio da empresa, em ordem decrescente',
         description:
-            'Se nenhum parâmetro for passado, retorna o desafio mais recente. Caso o parâmetro `lastId` seja informado, retorna o desafio anterior na sequência (mais antigo).',
+            'Se nenhum parâmetro for passado, retorna o desafio mais recente. Caso `lastId` seja informado, retorna o desafio anterior (mais antigo).',
     })
     @ApiQuery({
         name: 'lastId',
@@ -95,26 +104,7 @@ export class ChallengesController {
     @ApiResponse({
         status: 200,
         description: 'Desafio retornado com sucesso.',
-        schema: {
-            example: {
-                id: 'clh8f3k0f0000abcd1234',
-                title: 'Desafio de Inovação 1',
-                description: 'Descrição completa do desafio',
-                objectives: 'Objetivos do desafio',
-                area: 'Saúde',
-                benefits: 'Benefícios esperados',
-                status: 'OPEN',
-                startDate: '2025-10-01T00:00:00.000Z',
-                endDate: '2025-10-31T23:59:59.000Z',
-                isPublic: true,
-                createdAt: '2025-10-01T10:00:00.000Z',
-                createdBy: { name: 'João Silva' },
-                ideas: [
-                    { id: 'idea123', title: 'Ideia 1', status: 'GENERATION' },
-                    { id: 'idea124', title: 'Ideia 2', status: 'IDEATION' },
-                ],
-            },
-        },
+        type: ChallengeResponseDto,
     })
     async getNextChallenge(@Req() req, @Query('lastId') lastId?: string) {
         const companyId = req.user.companyId;
@@ -131,22 +121,7 @@ export class ChallengesController {
     @ApiResponse({
         status: 200,
         description: 'Lista de desafios retornada com sucesso.',
-        schema: {
-            example: {
-                id: 'clh8f3k0f0000abcd1234',
-                title: 'Desafio de Inovação 1',
-                description: 'Descrição completa do desafio',
-                objectives: 'Objetivos do desafio',
-                area: 'Saúde',
-                benefits: 'Benefícios esperados',
-                status: 'OPEN',
-                startDate: '2025-10-01T00:00:00.000Z',
-                endDate: '2025-10-31T23:59:59.000Z',
-                isPublic: false,
-                createdAt: '2025-10-01T10:00:00.000Z',
-                createdBy: { name: 'João Silva' },
-            }
-        }
+        type: [ChallengeListResponseDto],
     })
     async findAll(@Request() req) {
         return this.challengesService.findAll(req.user.companyId);
@@ -157,12 +132,13 @@ export class ChallengesController {
     @ApiOperation({
         summary: 'Detalhar um desafio',
         description:
-            'Retorna as informações completas de um desafio (inclui criador, ideias e dados de status).',
+            'Retorna as informações completas de um desafio (inclui criador, ideias e status).',
     })
     @ApiParam({ name: 'id', description: 'ID do desafio a ser buscado' })
     @ApiResponse({
         status: 200,
         description: 'Detalhes do desafio retornados com sucesso.',
+        type: ChallengeResponseDto,
     })
     async findOne(@Param('id') id: string, @Request() req) {
         return this.challengesService.findOne(id, req.user.companyId);
@@ -204,7 +180,7 @@ export class ChallengesController {
         return this.challengesService.remove(id, req.user.companyId);
     }
 
-    // 💡 Sugerir startups
+    // 💡 Sugerir startups aderentes a um desafio
     @Get(':id/suggestions')
     @ApiOperation({
         summary: 'Sugerir startups aderentes a um desafio',
@@ -215,6 +191,12 @@ export class ChallengesController {
     @ApiResponse({
         status: 200,
         description: 'Lista de startups sugeridas retornada com sucesso.',
+        schema: {
+            example: [
+                { id: 'startup1', name: 'TechGreen', segment: 'Sustentabilidade' },
+                { id: 'startup2', name: 'EcoLog', segment: 'Logística Verde' },
+            ],
+        },
     })
     async suggestions(@Param('id') id: string) {
         return this.challengesService.getSuggestedStartups(id);
