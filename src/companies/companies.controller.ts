@@ -25,7 +25,6 @@ export class CompaniesController {
     @Get()
     @Roles('HUB_ADMIN', 'MANAGER')
     @ApiOperation({ summary: 'Listar empresas (HUB_ADMIN vê todas, Gestor só a própria)', description: 'Lista empresa que o usário está.' })
-    @ApiParam({ name: 'id', description: 'ID da empresa a ser buscada' })
     @ApiResponse({ status: 200, description: 'Empresas do usuario logado listadas com sucesso', type: CompanyResponseDto })
     async findAll(@Req() req) {
         if (req.user.role === 'HUB_ADMIN') return this.companiesService.findAll();
