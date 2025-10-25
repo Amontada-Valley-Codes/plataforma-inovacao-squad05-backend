@@ -7,7 +7,7 @@ export class CreateUserDto {
     @IsString()
     name: string
 
-    @ApiProperty({ example: 'jose@empresa.com', description: 'Email do usuário' })
+    @ApiProperty({ example: 'jose@gmail.com', description: 'Email do usuário' })
     @IsString()
     email: string;
 
