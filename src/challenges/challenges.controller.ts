@@ -28,14 +28,14 @@ import { ChallengeResponseDto } from './dto/response-challenge.dto';
 import { ChallengeListResponseDto } from './dto/challenge-list-response.dto';
 
 @ApiTags('Challenges')
-@ApiBearerAuth()
-@UseGuards(AuthGuard('jwt'))
 @Controller('challenges')
 export class ChallengesController {
     constructor(private readonly challengesService: ChallengesService) { }
 
     // 🧩 Criar um desafio
     @Post()
+    @ApiBearerAuth()
+    @UseGuards(AuthGuard('jwt'))
     @ApiOperation({
         summary: 'Criar desafio (pertence à empresa do usuário autenticado)',
         description:
@@ -73,6 +73,8 @@ export class ChallengesController {
 
     // 🕐 Último desafio criado pela empresa
     @Get('last')
+    @ApiBearerAuth()
+    @UseGuards(AuthGuard('jwt'))
     @ApiOperation({
         summary: 'Retorna o último desafio da empresa do usuário logado',
         description:
@@ -90,6 +92,8 @@ export class ChallengesController {
 
     // 🔁 Próximo desafio (paginado)
     @Get('next')
+    @ApiBearerAuth()
+    @UseGuards(AuthGuard('jwt'))
     @ApiOperation({
         summary: 'Retorna o próximo desafio da empresa, em ordem decrescente',
         description:
@@ -113,6 +117,8 @@ export class ChallengesController {
 
     // 📋 Listar todos os desafios da empresa
     @Get()
+    @ApiBearerAuth()
+    @UseGuards(AuthGuard('jwt'))
     @ApiOperation({
         summary: 'Listar desafios da empresa do usuário autenticado',
         description:
@@ -129,6 +135,8 @@ export class ChallengesController {
 
     // 🔍 Buscar um desafio específico
     @Get(':id')
+    @ApiBearerAuth()
+    @UseGuards(AuthGuard('jwt'))
     @ApiOperation({
         summary: 'Detalhar um desafio',
         description:
@@ -146,6 +154,8 @@ export class ChallengesController {
 
     // ✏️ Atualizar desafio
     @Put(':id')
+    @ApiBearerAuth()
+    @UseGuards(AuthGuard('jwt'))
     @ApiOperation({
         summary: 'Atualizar desafio da empresa',
         description:
@@ -166,6 +176,8 @@ export class ChallengesController {
 
     // 🗑️ Remover desafio
     @Delete(':id')
+    @ApiBearerAuth()
+    @UseGuards(AuthGuard('jwt'))
     @ApiOperation({
         summary: 'Remover desafio da empresa',
         description:
@@ -182,6 +194,8 @@ export class ChallengesController {
 
     // 💡 Sugerir startups aderentes a um desafio
     @Get(':id/suggestions')
+    @ApiBearerAuth()
+    @UseGuards(AuthGuard('jwt'))
     @ApiOperation({
         summary: 'Sugerir startups aderentes a um desafio',
         description:
