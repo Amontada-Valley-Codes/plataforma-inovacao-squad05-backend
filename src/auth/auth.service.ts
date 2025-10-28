@@ -4,6 +4,7 @@ import * as bcrypt from 'bcrypt';
 import * as jwt from 'jsonwebtoken';
 import { LoginDto } from './dto/login.dto';
 import { JwtService } from '@nestjs/jwt';
+import { LoginStartupDto } from './dto/login-startup.dto';
 
 @Injectable()
 export class AuthService {
@@ -14,7 +15,7 @@ export class AuthService {
         if (!user) throw new UnauthorizedException('Credenciais Inválidas!')
 
         if (!user.password) throw new UnauthorizedException(
-            'Usuário não possui senha definida (Logar com o Google)'
+            'Usuário não possui senha definida'
         )
 
         const isMatch = await bcrypt.compare(password, user.password)
@@ -37,7 +38,37 @@ export class AuthService {
             email: user.email,
             role: user.role,
             companyId: user.companyId,
-            companyName: company?.name || null, // 👈 aqui vem o nome da empresa
+            companyName: company?.name || null,
+        };
+
+        return {
+            access_token: this.jwt.sign(payload),
+        };
+    }
+
+    //------------------------------------------------
+
+
+    async validateStartup(name: string, cnpj: string) {
+        const startup = await this.prisma.startup.findUnique({ where: { cnpj } })
+        if (!startup) throw new UnauthorizedException('Credenciais Inválidas!')
+
+        if (!startup.cnpj) throw new UnauthorizedException(
+            'Usuário não possui CNPJ definido'
+        )
+
+        if (startup.name !== name) throw new UnauthorizedException('Credenciais Inválidas!')
+            
+        return startup;
+    }
+
+    async loginStartup(credentials: LoginStartupDto) {
+        const startup = await this.validateStartup(credentials.name, credentials.cnpj);
+
+        const payload = {
+            startupId: startup.id,
+            name: startup.name,
+            cnpj: startup.cnpj
         };
 
         return {
