@@ -100,16 +100,39 @@ export class ChallengesService {
         return { updated: res.count };
     }
 
+    // async remove(id: string, companyId: string) {
+    //     const res = await this.prisma.challenge.deleteMany({
+    //         where: {
+    //             id,
+    //             companyId: companyId,
+    //         },
+    //     });
+
+    //     if (res.count === 0)
+    //         throw new BadRequestException('Desafio não encontrado ou acesso negado');
+
+    //     return { deleted: res.count };
+    // }
+
     async remove(id: string, companyId: string) {
-        const res = await this.prisma.challenge.deleteMany({
-            where: {
-                id,
-                companyId: companyId,
-            },
+
+        await this.prisma.pOC.deleteMany({
+            where: { challengeId: id },
         });
 
+        await this.prisma.match.deleteMany({
+            where: { challengeId: id },
+        });
+
+        await this.prisma.idea.deleteMany({
+            where: { challengeId: id },
+        });
+
+        const res = await this.prisma.challenge.deleteMany({
+            where: { id, companyId: companyId },
+        });
         if (res.count === 0)
-            throw new BadRequestException('Desafio não encontrado ou acesso negado');
+            throw new BadRequestException('Desafio não encontrado ou acesso negado')
 
         return { deleted: res.count };
     }
