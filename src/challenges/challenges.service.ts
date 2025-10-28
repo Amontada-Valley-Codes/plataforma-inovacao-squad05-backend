@@ -191,7 +191,10 @@ export class ChallengesService {
             where: {
                 isPublic: true,
             },
-            include: { createdBy: { select: { name: true } } },
+            include: {
+                createdBy: { select: { name: true } },
+                company: { select: { name: true } },
+            }
         });
     }
 
