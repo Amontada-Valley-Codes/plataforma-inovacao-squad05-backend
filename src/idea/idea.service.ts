@@ -159,16 +159,22 @@ export class IdeasService {
     }
 
     async delete(id: string, companyId: string) {
-
         const idea = await this.prisma.idea.findUnique({ where: { id } });
 
         if (!idea || idea.companyId !== companyId) {
             throw new BadRequestException('Ideia inválida ou não pertence à sua empresa');
         }
 
+        await this.prisma.vote.deleteMany({
+            where: { ideaId: id },
+        });
+
+        await this.prisma.comment.deleteMany({
+            where: { ideaId: id },
+        });
+
         return this.prisma.idea.delete({
             where: { id },
         });
     }
-
 }
