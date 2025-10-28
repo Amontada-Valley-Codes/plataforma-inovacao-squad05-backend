@@ -101,8 +101,16 @@ export class ChallengesService {
     }
 
     async remove(id: string, companyId: string) {
-        const res = await this.prisma.challenge.deleteMany({ where: { id, companyId } });
-        if (res.count === 0) throw new BadRequestException('Desafio não encontrado ou acesso negado');
+        const res = await this.prisma.challenge.deleteMany({
+            where: {
+                id,
+                companyId: companyId,
+            },
+        });
+
+        if (res.count === 0)
+            throw new BadRequestException('Desafio não encontrado ou acesso negado');
+
         return { deleted: res.count };
     }
 
@@ -169,7 +177,7 @@ export class ChallengesService {
         return nextChallenge;
     }
 
-     async getChallengesIsPublic(): Promise<Challenge[]> {
+    async getChallengesIsPublic(): Promise<Challenge[]> {
         return this.prisma.challenge.findMany({
             where: {
                 isPublic: true,
