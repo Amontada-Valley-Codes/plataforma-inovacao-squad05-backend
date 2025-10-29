@@ -12,7 +12,10 @@ export class POCsService {
             data: {
                 ...dto,
                 companyId,
-            },
+            },include: {
+                challenge: { select: { title: true } },
+                company: { select: { name: true } },
+            }
         });
     }
 
