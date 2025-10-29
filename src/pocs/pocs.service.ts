@@ -53,4 +53,14 @@ export class POCsService {
             data: dto,
         });
     }
+
+    async delete(id: string, companyId: string) {
+        const poc = await this.getById(id, companyId);
+        return this.prisma.pOC.delete({
+            where: { id },
+        });
+    }
+
+
+
 }
