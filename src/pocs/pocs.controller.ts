@@ -8,6 +8,8 @@ import { POCResponseDto } from './dto/response-poc.dto';
 import { POCListResponseDto } from './dto/response-list-poc.dto';
 import { POCChallengeResponseDto } from './dto/poc-challenge-response.dto';
 import { POCResponseByIdDto } from './dto/POC-Response-By-Id.dto';
+import { POCPatchResponseDto } from './dto/patch-response.dto';
+import { POCDeleteResponseDto } from './dto/delete-response.dto';
 
 @ApiTags('POCs')
 @ApiBearerAuth()
@@ -94,6 +96,15 @@ export class POCsController {
     @ApiOperation({ summary: 'Atualizar uma POC da empresa do usuário',
         description: 'Atualiza os dados de uma POC específica vinculada à empresa do usuário autenticado.'
      })
+      @ApiResponse({
+             status: 201,
+             description: 'POC atualizada com sucesso.',
+             type: POCPatchResponseDto,
+         })
+         @ApiResponse({
+             status: 400,
+             description: 'POC inválida ou empresa não encontrada.',
+         })
     async update(@Param('id') id: string, @Body() dto: UpdatePOCDto, @Req() req) {
         const companyId = req.user.companyId;
         return this.pocsService.update(id, dto, companyId);
@@ -103,6 +114,15 @@ export class POCsController {
     @ApiOperation({ summary: 'Excluir uma POC da empresa do usuário',
         description: 'Remove uma POC específica vinculada à empresa do usuário autenticado.'
      })
+      @ApiResponse({
+             status: 201,
+             description: 'POC excluída com sucesso.',
+             type: POCDeleteResponseDto,
+         })
+         @ApiResponse({
+             status: 400,
+             description: 'POC inválida ou empresa não encontrada.',
+         })
     async delete(@Param('id') id: string, @Req() req) {
         const companyId = req.user.companyId;
         return this.pocsService.delete(id, companyId);
