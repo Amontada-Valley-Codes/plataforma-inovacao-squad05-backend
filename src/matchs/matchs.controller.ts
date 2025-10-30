@@ -7,8 +7,8 @@ import { MatchWithStartupDto } from './dto/startup-list-response-dto'
 import { MatchWithChallengeDto } from './dto/challenge-list-response.dto'
 
 @ApiTags('Matches')
-@ApiBearerAuth()
-@UseGuards(AuthGuard('jwt'))
+// @ApiBearerAuth()
+// @UseGuards(AuthGuard('jwt'))
 @Controller('matches')
 export class MatchesController {
     constructor(private readonly matchesService: MatchesService) { }
