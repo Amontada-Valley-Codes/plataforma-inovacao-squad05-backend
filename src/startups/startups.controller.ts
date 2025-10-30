@@ -1,8 +1,7 @@
-import { Controller, Get, Query, Param, UseGuards } from '@nestjs/common'
+import { Controller, Get, Query, Param, UseGuards, Req } from '@nestjs/common'
 import { ApiTags, ApiOperation, ApiQuery, ApiParam, ApiBearerAuth } from '@nestjs/swagger'
 import { StartupsService } from './startups.service'
 import { AuthGuard } from '@nestjs/passport'
-import { Startup } from '@prisma/client';
 
 @ApiTags('Startups')
 @ApiBearerAuth()
@@ -15,11 +14,10 @@ export class StartupsController {
     @ApiOperation({ summary: 'Listar startups paginados' })
     @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
     @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-    @ApiBearerAuth()
     async findPaginated(@Query('page') page = 1, @Query('limit') limit = 10) {
-        const parsePage = Math.max(1, Number(page));
-        const parseLimit = Math.min(50, Math.max(1, Number(limit)));
-        return this.startupsService.findPaginated(parsePage, parseLimit);
+        const parsePage = Math.max(1, Number(page))
+        const parseLimit = Math.min(50, Math.max(1, Number(limit)))
+        return this.startupsService.findPaginated(parsePage, parseLimit)
     }
 
     @Get('all')
@@ -41,7 +39,6 @@ export class StartupsController {
         return this.startupsService.findAllSpecific({ segment, technology, problem })
     }
 
-
     @Get(':id')
     @ApiOperation({ summary: 'Detalhar uma startup específica' })
     @ApiParam({ name: 'id', description: 'ID da startup' })
@@ -49,4 +46,11 @@ export class StartupsController {
         return this.startupsService.findOne(id)
     }
 
+    @Get('me/pocs')
+    @ApiOperation({ summary: 'Listar POCs da startup logada' })
+    async myPocs(@Req() req: any) {
+        const startupId = req.user.id
+        const pocs = await this.startupsService.findMyPocs(startupId)
+        return { total: pocs.length, data: pocs }
+    }
 }

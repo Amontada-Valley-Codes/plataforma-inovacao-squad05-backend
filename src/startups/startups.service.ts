@@ -37,4 +37,20 @@ export class StartupsService {
     async findAll() {
         return this.prisma.startup.findMany()
     }
+
+    async findMyPocs(startupId: string) {
+        return this.prisma.pOC.findMany({
+            where: { startupId },
+            select: {
+                id: true,
+                name: true,
+                description: true,
+                status: true,
+                createdAt: true,
+                updatedAt: true,
+                company: { select: { name: true } }
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+    }
 }
