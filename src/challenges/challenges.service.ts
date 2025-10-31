@@ -101,7 +101,30 @@ export class ChallengesService {
     }
 
     async remove(id: string, companyId: string) {
+        // 1️⃣ Deleta votos das ideias vinculadas ao desafio
+        await this.prisma.vote.deleteMany({
+            where: {
+                idea: {
+                    challengeId: id,
+                },
+            },
+        });
 
+        // 2️⃣ Deleta comentários das ideias vinculadas ao desafio
+        await this.prisma.comment.deleteMany({
+            where: {
+                idea: {
+                    challengeId: id,
+                },
+            },
+        });
+
+        // 3️⃣ Deleta ideias do desafio
+        await this.prisma.idea.deleteMany({
+            where: { challengeId: id },
+        });
+
+        // 4️⃣ Deleta POCs e Matches
         await this.prisma.pOC.deleteMany({
             where: { challengeId: id },
         });
@@ -110,18 +133,17 @@ export class ChallengesService {
             where: { challengeId: id },
         });
 
-        await this.prisma.idea.deleteMany({
-            where: { challengeId: id },
+        // 5️⃣ Finalmente, deleta o desafio
+        const res = await this.prisma.challenge.deleteMany({
+            where: { id, companyId },
         });
 
-        const res = await this.prisma.challenge.deleteMany({
-            where: { id, companyId: companyId },
-        });
         if (res.count === 0)
-            throw new BadRequestException('Desafio não encontrado ou acesso negado')
+            throw new BadRequestException('Desafio não encontrado ou acesso negado');
 
         return { deleted: res.count };
     }
+
 
     async getSuggestedStartups(challengeId: string) {
         const challenge = await this.prisma.challenge.findUnique({ where: { id: challengeId } })
